@@ -45,7 +45,7 @@ class AppBranding {
   static String get apiBaseUrl {
     if (_envApiBaseUrl.isNotEmpty) return _envApiBaseUrl;
     if (kIsWeb) {
-      return 'https://frankfurt-toward-focusing-frequently.trycloudflare.com/api/v1';
+      return 'https://liabilities-specialty-overhead-prot.trycloudflare.com/api/v1';
     }
     return 'http://127.0.0.1:8000/api/v1';
   }

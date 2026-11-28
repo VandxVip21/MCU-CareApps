@@ -1,12 +1,16 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kategori katalog paket Medical Check-Up.
+/// Kategori katalog paket Medical Check-Up rumah sakit.
 enum PackageCategory {
   basic('basic', 'Basic', LucideIcons.stethoscope),
-  executive('executive', 'Executive', LucideIcons.heartPulse),
+  executive('executive', 'Executive', LucideIcons.award),
+  jantung('jantung', 'Jantung', LucideIcons.heartPulse),
+  diabetes('diabetes', 'Diabetes', LucideIcons.droplets),
   praNikah('pra-nikah', 'Pra-Nikah', LucideIcons.shieldCheck),
-  korporat('korporat', 'Korporat', LucideIcons.briefcaseMedical);
+  korporat('korporat', 'Korporat', LucideIcons.briefcaseMedical),
+  wanita('wanita', 'Wanita', LucideIcons.ribbon),
+  lansia('lansia', 'Lansia', LucideIcons.userCheck);
 
   const PackageCategory(this.slug, this.label, this.icon);
 
@@ -16,6 +20,24 @@ enum PackageCategory {
 
   static PackageCategory? fromSlug(String? value) {
     final normalized = (value ?? '').trim().toLowerCase();
+    if (normalized == 'premarital' || normalized == 'pra_nikah') {
+      return PackageCategory.praNikah;
+    }
+    if (normalized == 'corporate') {
+      return PackageCategory.korporat;
+    }
+    if (normalized == 'cardiac' || normalized == 'heart') {
+      return PackageCategory.jantung;
+    }
+    if (normalized == 'metabolik' || normalized == 'metabolic') {
+      return PackageCategory.diabetes;
+    }
+    if (normalized == 'women' || normalized == 'obgyn') {
+      return PackageCategory.wanita;
+    }
+    if (normalized == 'geriatri' || normalized == 'senior' || normalized == 'haji') {
+      return PackageCategory.lansia;
+    }
     for (final cat in values) {
       if (cat.slug == normalized || cat.name.toLowerCase() == normalized) {
         return cat;

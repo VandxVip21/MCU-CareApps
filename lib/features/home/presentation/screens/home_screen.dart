@@ -382,38 +382,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
                 const SizedBox(height: AppSpacing.xl),
 
-                // Bagian Kategori
+                // Bagian Kategori (Grid 4 kolom x 2 baris rapi tanpa terpotong)
                 SectionHeader(
                   title: 'Kategori',
                   actionLabel: 'Lihat semua',
                   onActionTap: () => context.push(AppRoutes.packages),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  clipBehavior: Clip.none,
-                  child: Row(
-                    children: List.generate(
-                      PackageCategory.values.length,
-                      (index) {
-                        final cat = PackageCategory.values[index];
-                        final isLast =
-                            index == PackageCategory.values.length - 1;
-                        return Padding(
-                          padding: EdgeInsets.only(
-                            right: isLast ? 0 : AppSpacing.sm,
-                          ),
-                          child: CategoryTile(
-                            label: cat.label,
-                            icon: cat.icon,
-                            isSelected: pkgProvider.selectedCategory == cat,
-                            onTap: () => context.push(
-                              '${AppRoutes.packages}?category=${cat.slug}',
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                _CategoryGrid(
+                  selectedCategory: pkgProvider.selectedCategory,
+                  onSelectCategory: (cat) => context.push(
+                    '${AppRoutes.packages}?category=${cat.slug}',
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -643,6 +622,61 @@ class _ActiveBookingCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _CategoryGrid extends StatelessWidget {
+  const _CategoryGrid({
+    required this.selectedCategory,
+    required this.onSelectCategory,
+  });
+
+  static const int _columns = 4;
+  static const double _gap = 10;
+
+  final PackageCategory? selectedCategory;
+  final ValueChanged<PackageCategory> onSelectCategory;
+
+  @override
+  Widget build(BuildContext context) {
+    const categories = PackageCategory.values;
+    final rowCount = (categories.length + _columns - 1) ~/ _columns;
+
+    return Column(
+      children: List.generate(rowCount, (rowIndex) {
+        final start = rowIndex * _columns;
+        return Padding(
+          padding: EdgeInsets.only(bottom: rowIndex == rowCount - 1 ? 0 : _gap),
+          child: Row(
+            children: List.generate(_columns, (colIndex) {
+              final itemIndex = start + colIndex;
+              final isLastCol = colIndex == _columns - 1;
+              if (itemIndex >= categories.length) {
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: isLastCol ? 0 : _gap),
+                    child: const SizedBox.shrink(),
+                  ),
+                );
+              }
+              final cat = categories[itemIndex];
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: isLastCol ? 0 : _gap),
+                  child: CategoryTile(
+                    label: cat.label,
+                    icon: cat.icon,
+                    expand: true,
+                    isSelected: selectedCategory == cat,
+                    onTap: () => onSelectCategory(cat),
+                  ),
+                ),
+              );
+            }),
+          ),
+        );
+      }),
     );
   }
 }

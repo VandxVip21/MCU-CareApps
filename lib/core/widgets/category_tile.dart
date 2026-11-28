@@ -5,9 +5,8 @@ import '../constants/app_spacing.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
-/// Tile kategori berbentuk kotak membulat (`AppRadius.card` = 16 px) berwarna
-/// `primary` dengan ikon putih di tengah dan label di bawahnya, mengikuti
-/// ubin "Services" pada gambar referensi Home.
+/// Tile kategori layanan MCU berbentuk kartu kompak (`AppRadius.card` = 16 px)
+/// dengan lencana ikon lembut dan label satu baris yang tidak pernah terpotong.
 class CategoryTile extends StatelessWidget {
   const CategoryTile({
     super.key,
@@ -15,6 +14,7 @@ class CategoryTile extends StatelessWidget {
     required this.icon,
     this.isSelected = false,
     this.enabled = true,
+    this.expand = false,
     this.onTap,
   });
 
@@ -22,17 +22,32 @@ class CategoryTile extends StatelessWidget {
   final IconData icon;
   final bool isSelected;
   final bool enabled;
+  final bool expand;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final bgColor = !enabled
+    final cardBg = !enabled
         ? AppColors.surfaceMuted
         : isSelected
-            ? AppColors.primaryDark
+            ? primary
+            : AppColors.surface;
+    final badgeBg = !enabled
+        ? AppColors.border.withValues(alpha: 0.5)
+        : isSelected
+            ? Colors.white.withValues(alpha: 0.2)
+            : AppColors.softFromPrimary(primary);
+    final iconColor = !enabled
+        ? AppColors.textHint
+        : isSelected
+            ? AppColors.textOnPrimary
             : primary;
-    final fgColor = !enabled ? AppColors.textHint : AppColors.textOnPrimary;
+    final labelColor = !enabled
+        ? AppColors.textHint
+        : isSelected
+            ? AppColors.textOnPrimary
+            : AppColors.textPrimary;
 
     return Semantics(
       button: true,
@@ -45,33 +60,44 @@ class CategoryTile extends StatelessWidget {
           borderRadius: AppRadius.cardAll,
           onTap: enabled ? onTap : null,
           child: Container(
-            width: 100,
-            height: 88,
+            width: expand ? double.infinity : 92,
+            height: 80,
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
+              horizontal: 6,
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: bgColor,
+              color: cardBg,
               borderRadius: AppRadius.cardAll,
-              border: isSelected
-                  ? Border.all(color: AppColors.textPrimary, width: 1.5)
-                  : null,
-              boxShadow: enabled ? AppSpacing.pillButtonShadow : const [],
+              border: Border.all(
+                color: isSelected ? primary : AppColors.border,
+                width: isSelected ? 1.5 : 1,
+              ),
+              boxShadow: enabled ? AppSpacing.floatingCardShadow : const [],
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 34, color: fgColor),
-                const SizedBox(height: AppSpacing.labelGap),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.label(
-                    color: fgColor,
-                    fontWeight: FontWeight.w600,
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 20, color: iconColor),
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.label(
+                      color: labelColor,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

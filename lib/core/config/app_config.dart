@@ -3,7 +3,12 @@ class AppConfig {
   const AppConfig._();
 
   /// Saklar global untuk memakai MockRepository vs REST API backend.
-  static const bool useMockData = true;
+  /// Default `false` agar langsung terhubung ke backend Laravel MCU-Care.
+  /// Gunakan `--dart-define=MCU_USE_MOCK=true` untuk kembali ke mode mock.
+  static const bool useMockData = bool.fromEnvironment(
+    'MCU_USE_MOCK',
+    defaultValue: false,
+  );
 
   /// Pemindai QR kode klinik (belum diimplementasikan pada Tahap F1).
   static const bool enableQrScan = false;

@@ -90,10 +90,14 @@ class PatientProfile {
   }
 
   factory PatientProfile.fromJson(Map<String, dynamic> json) {
+    final rawNik = (json['nik'] as String? ??
+            json['nik_masked'] as String? ??
+            '')
+        .trim();
     return PatientProfile(
       id: (json['id'] as String? ?? '').trim(),
       name: (json['name'] as String? ?? '').trim(),
-      nik: (json['nik'] as String? ?? '').trim(),
+      nik: rawNik,
       dob: DateTime.tryParse(json['dob'] as String? ?? '') ??
           DateTime(1995, 1, 1),
       gender: Gender.fromJson(json['gender'] as String?),

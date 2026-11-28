@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Konfigurasi White-Label untuk aplikasi MCU-Care.
 ///
 /// Seluruh identitas Rumah Sakit / Klinik rekanan terpusat di kelas ini agar
@@ -32,15 +34,25 @@ class AppBranding {
   /// Nomor layanan pelanggan / WhatsApp CS RS/Klinik.
   static const String supportWhatsApp = '+62 811-2233-4455';
 
-  /// Base URL REST API Web Dashboard RS/Klinik (siap diganti via --dart-define).
-  static const String apiBaseUrl = String.fromEnvironment(
+  static const String _envApiBaseUrl = String.fromEnvironment(
     'MCU_API_BASE_URL',
-    defaultValue: 'https://api.mcucare-clinic.example.com/v1',
+    defaultValue: '',
   );
+
+  /// Base URL REST API Web Dashboard RS/Klinik (siap diganti via --dart-define).
+  /// - Web (HTTPS Cloudflare Pages): memakai endpoint HTTPS Cloudflare Tunnel.
+  /// - Android/Desktop lokal: memakai `http://127.0.0.1:8000/api/v1` (via `adb reverse`).
+  static String get apiBaseUrl {
+    if (_envApiBaseUrl.isNotEmpty) return _envApiBaseUrl;
+    if (kIsWeb) {
+      return 'https://frankfurt-toward-focusing-frequently.trycloudflare.com/api/v1';
+    }
+    return 'http://127.0.0.1:8000/api/v1';
+  }
 
   /// Flag untuk beralih antara mock repository (tahap pengembangan) dan REST API.
   static const bool useMockData = bool.fromEnvironment(
     'MCU_USE_MOCK',
-    defaultValue: true,
+    defaultValue: false,
   );
 }

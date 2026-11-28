@@ -325,7 +325,7 @@ void main() {
       final mockContent = await mockDocRepo.buildPdfContent('bkg-hist-2026-01');
       final prodContent = await prodDocRepo.buildPdfContent('bkg-hist-2026-01');
 
-      expect(AppConfig.useMockData, isTrue);
+      expect(AppConfig.useMockData, isFalse);
       expect(mockContent!.showSampleWatermark, isTrue);
       expect(mockContent.watermarkText, 'CONTOH - BUKAN DOKUMEN RESMI');
       expect(prodContent!.showSampleWatermark, isFalse);

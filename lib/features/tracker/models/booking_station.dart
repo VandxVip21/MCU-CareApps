@@ -15,8 +15,12 @@ enum StationStatus {
       this == StationStatus.waiting || this == StationStatus.inProgress;
 
   static StationStatus fromName(String? value) {
+    final normalized = (value ?? '').trim();
+    if (normalized == 'in_progress') {
+      return StationStatus.inProgress;
+    }
     for (final s in values) {
-      if (s.name == value) return s;
+      if (s.name == normalized) return s;
     }
     return StationStatus.waiting;
   }

@@ -13,15 +13,20 @@ import 'core/theme/app_theme.dart';
 import 'core/utils/app_clock.dart';
 import 'core/utils/url_strategy_helper.dart';
 import 'core/widgets/responsive_mobile_frame.dart';
+import 'features/auth/data/api_auth_repository.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/data/mock_auth_repository.dart';
 import 'features/auth/providers/auth_provider.dart';
+import 'features/booking/data/api_booking_repository.dart';
 import 'features/booking/data/booking_repository.dart';
 import 'features/booking/data/mock_booking_repository.dart';
 import 'features/booking/providers/booking_provider.dart';
+import 'features/clinic/data/api_facility_repository.dart';
 import 'features/clinic/data/facility_repository.dart';
 import 'features/clinic/data/mock_facility_repository.dart';
 import 'features/clinic/providers/facility_provider.dart';
+import 'features/home/data/api_notification_repository.dart';
+import 'features/home/data/api_package_repository.dart';
 import 'features/home/data/mock_notification_repository.dart';
 import 'features/home/data/mock_package_repository.dart';
 import 'features/home/data/notification_repository.dart';
@@ -30,6 +35,7 @@ import 'features/home/providers/notification_provider.dart';
 import 'features/home/providers/package_provider.dart';
 import 'features/profile/utils/app_version_reader.dart';
 import 'features/profile/utils/contact_launcher.dart';
+import 'features/results/data/api_result_repository.dart';
 import 'features/results/data/mock_result_document_repository.dart';
 import 'features/results/data/mock_result_repository.dart';
 import 'features/results/data/result_document_repository.dart';
@@ -124,32 +130,34 @@ class _McuCareAppState extends State<McuCareApp> {
   @override
   void initState() {
     super.initState();
+    final useMock =
+        (widget.demoMode ?? AppConfig.isDemoMode) || AppConfig.useMockData;
     _clock = widget.clock ?? systemClock;
     _apiClient = ApiClient();
     _facilityRepository = widget.facilityRepository ??
-        (AppConfig.useMockData
+        (useMock
             ? MockFacilityRepository()
-            : MockFacilityRepository());
+            : ApiFacilityRepository(apiClient: _apiClient));
     _authRepository = widget.authRepository ??
-        (AppConfig.useMockData
+        (useMock
             ? MockAuthRepository(clock: _clock)
-            : MockAuthRepository(clock: _clock));
+            : ApiAuthRepository(apiClient: _apiClient));
     _packageRepository = widget.packageRepository ??
-        (AppConfig.useMockData
+        (useMock
             ? MockPackageRepository()
-            : MockPackageRepository());
+            : ApiPackageRepository(apiClient: _apiClient));
     _bookingRepository = widget.bookingRepository ??
-        (AppConfig.useMockData
+        (useMock
             ? MockBookingRepository(clock: _clock)
-            : MockBookingRepository(clock: _clock));
+            : ApiBookingRepository(apiClient: _apiClient));
     _notificationRepository = widget.notificationRepository ??
-        (AppConfig.useMockData
+        (useMock
             ? MockNotificationRepository(clock: _clock)
-            : MockNotificationRepository(clock: _clock));
+            : ApiNotificationRepository(apiClient: _apiClient));
     _resultRepository = widget.resultRepository ??
-        (AppConfig.useMockData
+        (useMock
             ? MockResultRepository(bookingRepository: _bookingRepository)
-            : MockResultRepository(bookingRepository: _bookingRepository));
+            : ApiResultRepository(apiClient: _apiClient));
 
     _facilityProvider = FacilityProvider(repository: _facilityRepository);
     _authProvider = AuthProvider(repository: _authRepository);
@@ -164,17 +172,12 @@ class _McuCareAppState extends State<McuCareApp> {
     );
     _resultProvider = ResultProvider(repository: _resultRepository);
     _resultDocumentRepository = widget.resultDocumentRepository ??
-        (AppConfig.useMockData
-            ? MockResultDocumentRepository(
-                resultRepository: _resultRepository,
-                getActiveFacility: () => _facilityProvider.activeFacility,
-                getCurrentPatient: () => _authProvider.currentPatient,
-              )
-            : MockResultDocumentRepository(
-                resultRepository: _resultRepository,
-                getActiveFacility: () => _facilityProvider.activeFacility,
-                getCurrentPatient: () => _authProvider.currentPatient,
-              ));
+        MockResultDocumentRepository(
+          resultRepository: _resultRepository,
+          getActiveFacility: () => _facilityProvider.activeFacility,
+          getCurrentPatient: () => _authProvider.currentPatient,
+          useMockData: useMock,
+        );
     _pdfSharer = widget.pdfSharer ?? const PrintingPdfSharer();
     _contactLauncher = widget.contactLauncher ?? const UrlContactLauncher();
     _appVersionReader =

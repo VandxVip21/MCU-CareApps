@@ -33,8 +33,19 @@ enum BookingStatus {
   bool get canShowCancelButton => this == BookingStatus.booked;
 
   static BookingStatus fromName(String? value) {
+    final normalized = (value ?? '').trim();
+    switch (normalized) {
+      case 'checked_in':
+        return BookingStatus.checkedIn;
+      case 'in_progress':
+        return BookingStatus.inProgress;
+      case 'awaiting_validation':
+        return BookingStatus.awaitingValidation;
+      case 'no_show':
+        return BookingStatus.noShow;
+    }
     for (final s in values) {
-      if (s.name == value) return s;
+      if (s.name == normalized) return s;
     }
     return BookingStatus.booked;
   }

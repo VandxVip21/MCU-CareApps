@@ -79,4 +79,75 @@ class ApiClient {
       options: options,
     );
   }
+
+  Future<Response<T>> delete<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) {
+    return _dio.delete<T>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+    );
+  }
+}
+
+/// Representasi galat terstruktur dari backend MCU-Care (`{code, message, details?}`).
+class ApiErrorData {
+  const ApiErrorData({
+    required this.statusCode,
+    required this.code,
+    required this.message,
+    this.details = const {},
+  });
+
+  final int? statusCode;
+  final String code;
+  final String message;
+  final Map<String, dynamic> details;
+
+  static ApiErrorData fromDioException(DioException e) {
+    final statusCode = e.response?.statusCode;
+    final data = e.response?.data;
+    if (data is Map<String, dynamic>) {
+      final rawCode = (data['code'] as String? ?? '').trim();
+      final rawMessage = (data['message'] as String? ?? '').trim();
+      final rawDetails = data['details'];
+      return ApiErrorData(
+        statusCode: statusCode,
+        code: rawCode.isNotEmpty ? rawCode : 'HTTP_${statusCode ?? 0}',
+        message: rawMessage.isNotEmpty
+            ? rawMessage
+            : 'Terjadi kesalahan pada server. Silakan coba lagi.',
+        details: rawDetails is Map<String, dynamic> ? rawDetails : const {},
+      );
+    }
+
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout ||
+        e.type == DioExceptionType.sendTimeout) {
+      return const ApiErrorData(
+        statusCode: null,
+        code: 'TIMEOUT',
+        message: 'Koneksi ke server melebihi batas waktu. Periksa jaringan Anda.',
+      );
+    }
+
+    if (e.type == DioExceptionType.connectionError) {
+      return const ApiErrorData(
+        statusCode: null,
+        code: 'CONNECTION_ERROR',
+        message: 'Tidak dapat terhubung ke server klinik. Pastikan server aktif.',
+      );
+    }
+
+    return ApiErrorData(
+      statusCode: statusCode,
+      code: 'NETWORK_ERROR',
+      message: 'Gagal memproses permintaan ke server.',
+    );
+  }
 }
